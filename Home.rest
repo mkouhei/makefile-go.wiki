@@ -3,18 +3,18 @@
 
 ---
 
-使い方はプロジェクトを始める時には, Makefileをディレクトリにコピーして::
+使い方はプロジェクトを始める時には, ``Makefile`` をディレクトリにコピーして::
 
     make REPO=git@github.com:mkouhei/foo.git
 
-みたいにGitの``remote.origin.url``を指定すると
+みたいにGitの ``remote.origin.url`` を指定すると
 
 * git init
 * git remote add origin $(REPO)
 * .git/hooks/pre-commit
 
 の設定をやります.
-すでに存在するリポジトリに対してはMakefile をコピーして, ``make``すればOK.
+すでに存在するリポジトリに対しては ``Makefile`` をコピーして, ``make`` すればOK.
 やっていることは,
 
 * リポジトリの環境チェック
@@ -27,18 +27,25 @@
 * goimports
 * go build
 
-オプションで``Sphinx``のドキュメントがあれば``venv``の設定と, ``sphinx-build``の実行もやっています.
-残念ながら現状では``package main``のみしか対応していないので, ライブラリパッケージと``godoc``によるGoのドキュメント生成には現時点では未対応です.
+オプションで ``Sphinx`` のドキュメントがあれば ``venv`` の設定と, ``sphinx-build`` の実行もやっています.
+残念ながら現状では ``package main`` のみしか対応していないので, ライブラリパッケージと ``godoc`` によるGoのドキュメント生成には現時点では未対応です. (*1)
 
-.. note:: 今までライブラリパッケージを作ってなかったので対応していない
+*1 今までライブラリパッケージを作ってなかったので対応していない
 
 Sidでしかテストしてないので, 他の環境で動くか不明です. テストウエルカム.
-``go test``, ``go build``あるからMakefile なくても良いのですが, ``golint``, ``go vet``, ``go tool covergugofmt, goimportsも実行しているのでコードの品質を上げられます。
+``go test``, ``go build`` あるからMakefile なくても良いのですが, ``golint``, ``go vet``, ``go tool cover``, ``gofmt``, ``goimports`` もケアしているので使った方が便利かと思います.
 
-リポジトリの下の_buildディレクトリにGOPATHを設定するので、普段使いのGOPATHを汚しません。つまり、travis-ciなどのCIでも基本そのまんま動きます。
-precheckターゲットとその関連で、マクロでの条件分岐を使っているのでちょっと読みにくくなってしまったのが難点なので、パッチウェルカムです。
+リポジトリの下の_buildディレクトリに ``GOPATH`` を設定するので、普段使いの ``GOPATH`` を汚しません.
+``precheck`` ターゲットとその関連で, マクロでの条件分岐を使っており読みにくくなってしまったのが難点なので, パッチウェルカムです.
 
-また、makeを実行するたびに、go getやpip installで環境をアップデートするのですが、_buildディレクトリ下にあるキャッシュを使う場合は、make FLAGS=
-でFLAGSに何も値を渡さなければ、アップデートされません。（※_buildディレクトリや_build/venvディレクトリがない場合は除く）
-まえの、a4cpytmplやa4cdjtmplと違って、makefile-goがアップデートしても、Makefileを置き換えるだけで済むので、その辺はだいぶ便利になったと思います。
-Makefileをカスタマイズしたい場合（例えば、自分のプロジェクトでも、テストデータを用意しているのがあるので）、カスタマイズ用のMakefileのincludeもできないか、後日やってみる予定です。
+また, ``make`` を実行するたびに ``go get`` や ``pip install -U`` で環境をアップデートするのですが ``_build`` ディレクトリ下にあるキャッシュを使う場合は::
+
+  make FLAGS=
+
+で ``FLAGS`` に何も値を渡さなければアップデートされません. (*2)
+
+
+*2 ``_build`` ディレクトリや ``_build/venv`` ディレクトリがない場合は除く
+
+``makefile-go``をアップデートしても, 自分のプロジェクトでは ``Makefile`` を置き換えるだけで済みます.
+``Makefile`` をカスタマイズしたい場合（例えば、自分のプロジェクトでも、テストデータを用意しているのがあるので）, カスタマイズ用の ``Makefile`` の ``include`` もできないか後日やってみる予定です.
